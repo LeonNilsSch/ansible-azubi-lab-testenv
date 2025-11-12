@@ -1,0 +1,32 @@
+- name: Samba4 Active Directory Domain Controller Setup
+  hosts: domaincontrollers#
+  become: true
+
+  tasks:
+    - name: Samba4 Dependecies installieren
+      apt:
+        name:
+          - samba
+          - samba-dsdb-modules
+          - samba-vfs-modules
+          - winbind
+          - libnss-winbind
+          - libpam-winbind
+          - krb5-user
+        state: present
+        update_cache: yes
+
+    - name: Deploy smb.conf template
+      template:
+        src: smb.conf.j2
+        dest: /etc/samba/smb.conf
+        owner: root
+        group: root
+        mode: "0644" # Dateiberechtung setzen
+      notify: Restart Samba
+
+    - name: Samba Service enable and start
+      systemd:
+        name: samba
+        enabled: yes
+        state: started
